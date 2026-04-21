@@ -19,8 +19,6 @@ import { ITorrentBlockerReportsStats } from '../models';
 interface IBlacklistReportsStats extends ITorrentBlockerReportsStats {}
 
 const FILTER_COLUMN_MAP = {
-
-const FILTER_COLUMN_MAP = {
     id: sql.ref('blacklist_reports.id'),
     userId: sql.ref('blacklist_reports.user_id'),
     nodeId: sql.ref('blacklist_reports.node_id'),

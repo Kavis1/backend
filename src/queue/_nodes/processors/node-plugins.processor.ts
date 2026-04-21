@@ -117,6 +117,37 @@ export class NodePluginsProcessor extends WorkerHost {
 
             this.logger.log(`Node plugins synced successfully: ${nodeUuid}`);
 
+            // Apply system-level blocking for blacklist plugin
+            if (nodePlugin.name === 'blacklist') {
+                const config = nodePlugin.pluginConfig as any;
+                if (config?.enabled) {
+                    if (config?.blockedIps?.length > 0) {
+                        const blockIpResponse = await this.axios.blockBlacklistIps(
+                            { ips: config.blockedIps },
+                            node.address,
+                            node.port,
+                        );
+                        if (!blockIpResponse.isOk) {
+                            this.logger.error(`Failed to block blacklist IPs: ${blockIpResponse.message}`);
+                        } else {
+                            this.logger.log(`Blacklist IPs blocked successfully on node: ${nodeUuid}`);
+                        }
+                    }
+                    if (config?.blockedUrls?.length > 0) {
+                        const blockDomainResponse = await this.axios.blockBlacklistDomains(
+                            { domains: config.blockedUrls },
+                            node.address,
+                            node.port,
+                        );
+                        if (!blockDomainResponse.isOk) {
+                            this.logger.error(`Failed to block blacklist domains: ${blockDomainResponse.message}`);
+                        } else {
+                            this.logger.log(`Blacklist domains blocked successfully on node: ${nodeUuid}`);
+                        }
+                    }
+                }
+            }
+
             // TODO: retry
 
             return {

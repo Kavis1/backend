@@ -29,6 +29,8 @@ import {
     UnblockIpsCommand,
 } from '@remnawave/node-contract';
 
+import { BlockBlacklistIpsCommand, UnblockBlacklistIpsCommand, BlockBlacklistDomainsCommand, UnblockBlacklistDomainsCommand } from '@libs/contracts/commands/node-plugins/blacklist';
+
 import { formatExecutionTime, getTime } from '@common/utils/get-elapsed-time';
 import { prettyBytesUtil } from '@common/utils/bytes';
 
@@ -725,6 +727,142 @@ export class AxiosService {
                 return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error.message)));
             } else {
                 this.logger.error('Error in unblockIps:', error);
+
+                return fail(
+                    ERRORS.NODE_ERROR_WITH_MSG.withMessage(
+                        JSON.stringify(error) ?? 'Unknown error',
+                    ),
+                );
+            }
+        }
+    }
+
+    public async blockBlacklistIps(
+        data: BlockBlacklistIpsCommand.Request,
+        address: string,
+        port: null | number,
+    ): Promise<TResult<BlockBlacklistIpsCommand.Response>> {
+        const nodeUrl = this.getNodeUrl(address, BlockBlacklistIpsCommand.url, port);
+
+        try {
+            const response = await this.axiosInstance.post<BlockBlacklistIpsCommand.Response>(
+                nodeUrl,
+                data,
+                {
+                    timeout: 10_000,
+                },
+            );
+
+            return ok(response.data);
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error(`Error in axios blockBlacklistIps request: ${error.message}`);
+
+                return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error.message)));
+            } else {
+                this.logger.error('Error in blockBlacklistIps:', error);
+
+                return fail(
+                    ERRORS.NODE_ERROR_WITH_MSG.withMessage(
+                        JSON.stringify(error) ?? 'Unknown error',
+                    ),
+                );
+            }
+        }
+    }
+
+    public async unblockBlacklistIps(
+        data: UnblockBlacklistIpsCommand.Request,
+        address: string,
+        port: null | number,
+    ): Promise<TResult<UnblockBlacklistIpsCommand.Response>> {
+        const nodeUrl = this.getNodeUrl(address, UnblockBlacklistIpsCommand.url, port);
+
+        try {
+            const response = await this.axiosInstance.post<UnblockBlacklistIpsCommand.Response>(
+                nodeUrl,
+                data,
+                {
+                    timeout: 10_000,
+                },
+            );
+
+            return ok(response.data);
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error(`Error in axios unblockBlacklistIps request: ${error.message}`);
+
+                return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error.message)));
+            } else {
+                this.logger.error('Error in unblockBlacklistIps:', error);
+
+                return fail(
+                    ERRORS.NODE_ERROR_WITH_MSG.withMessage(
+                        JSON.stringify(error) ?? 'Unknown error',
+                    ),
+                );
+            }
+        }
+    }
+
+    public async blockBlacklistDomains(
+        data: BlockBlacklistDomainsCommand.Request,
+        address: string,
+        port: null | number,
+    ): Promise<TResult<BlockBlacklistDomainsCommand.Response>> {
+        const nodeUrl = this.getNodeUrl(address, BlockBlacklistDomainsCommand.url, port);
+
+        try {
+            const response = await this.axiosInstance.post<BlockBlacklistDomainsCommand.Response>(
+                nodeUrl,
+                data,
+                {
+                    timeout: 10_000,
+                },
+            );
+
+            return ok(response.data);
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error(`Error in axios blockBlacklistDomains request: ${error.message}`);
+
+                return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error.message)));
+            } else {
+                this.logger.error('Error in blockBlacklistDomains:', error);
+
+                return fail(
+                    ERRORS.NODE_ERROR_WITH_MSG.withMessage(
+                        JSON.stringify(error) ?? 'Unknown error',
+                    ),
+                );
+            }
+        }
+    }
+
+    public async unblockBlacklistDomains(
+        data: UnblockBlacklistDomainsCommand.Request,
+        address: string,
+        port: null | number,
+    ): Promise<TResult<UnblockBlacklistDomainsCommand.Response>> {
+        const nodeUrl = this.getNodeUrl(address, UnblockBlacklistDomainsCommand.url, port);
+
+        try {
+            const response = await this.axiosInstance.post<UnblockBlacklistDomainsCommand.Response>(
+                nodeUrl,
+                data,
+                {
+                    timeout: 10_000,
+                },
+            );
+
+            return ok(response.data);
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                this.logger.error(`Error in axios unblockBlacklistDomains request: ${error.message}`);
+
+                return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error.message)));
+            } else {
+                this.logger.error('Error in unblockBlacklistDomains:', error);
 
                 return fail(
                     ERRORS.NODE_ERROR_WITH_MSG.withMessage(

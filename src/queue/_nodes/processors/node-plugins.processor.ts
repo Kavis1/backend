@@ -37,6 +37,8 @@ export class NodePluginsProcessor extends WorkerHost {
                 return await this.handleSyncNodePlugins(job);
             case NODES_JOB_NAMES.COLLECT_REPORTS:
                 return await this.handleCollectReports(job);
+            case NODES_JOB_NAMES.COLLECT_BLACKLIST_REPORTS:
+                return await this.handleCollectBlacklistReports(job);
             default:
                 this.logger.warn(`Job "${job.name}" is not handled.`);
                 break;
@@ -162,6 +164,45 @@ export class NodePluginsProcessor extends WorkerHost {
             };
         } catch (error) {
             this.logger.error(`Failed to collect reports: ${error}`);
+        }
+    }
+
+    private async handleCollectBlacklistReports(
+        job: Job<{ nodeUuid: string; address: string; port: number | null }>,
+    ) {
+        try {
+            const { nodeUuid, address, port } = job.data;
+
+            const response = await this.axios.collectBlacklistReports(address, port);
+
+            if (!response.isOk) {
+                this.logger.error(`Failed to collect blacklist reports: ${response.message}`);
+
+                return {
+                    success: false,
+                    nodeUuid,
+                    collectedReports: [],
+                };
+            }
+
+            const { response: collectedReports } = response;
+
+            for (const report of collectedReports.reports) {
+                await this.usersQueuesService.fireBlacklistEvent({
+                    tId: report.actionReport.userId,
+                    event: EVENTS.BLACKLIST.REPORT,
+                    nodeUuid,
+                    report,
+                });
+            }
+
+            return {
+                success: true,
+                nodeUuid,
+                collectedReports,
+            };
+        } catch (error) {
+            this.logger.error(`Failed to collect blacklist reports: ${error}`);
         }
     }
 }

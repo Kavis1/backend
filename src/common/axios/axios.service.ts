@@ -640,6 +640,33 @@ export class AxiosService {
         }
     }
 
+    public async collectBlacklistReports(
+        address: string,
+        port: null | number,
+    ): Promise<TResult<CollectReportsCommand.Response['response']>> {
+        const nodeUrl = this.getNodeUrl(address, CollectReportsCommand.url, port); // Assuming same endpoint, but for blacklist
+
+        try {
+            const response = await this.axiosInstance.post<CollectReportsCommand.Response>(
+                nodeUrl,
+                {},
+                {
+                    timeout: 20_000,
+                },
+            );
+
+            return ok(response.data.response);
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error.message)));
+            } else {
+                this.logger.error('Error in Axios CollectBlacklistReports Request:', error);
+
+                return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(JSON.stringify(error)));
+            }
+        }
+    }
+
     public async blockIps(
         data: BlockIpsCommand.Request,
         address: string,

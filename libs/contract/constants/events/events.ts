@@ -69,6 +69,9 @@ export const EVENTS = {
     TORRENT_BLOCKER: {
         REPORT: 'torrent_blocker.report',
     },
+    BLACKLIST: {
+        REPORT: 'blacklist.report',
+    },
     CATCH_ALL_USER_EVENTS: 'user.*',
     CATCH_ALL_USER_HWID_DEVICES_EVENTS: 'user_hwid_devices.*',
     CATCH_ALL_NODE_EVENTS: 'node.*',
@@ -76,6 +79,7 @@ export const EVENTS = {
     CATCH_ALL_ERRORS_EVENTS: 'errors.*',
     CATCH_ALL_CRM_EVENTS: 'crm.*',
     CATCH_ALL_TORRENT_BLOCKER_EVENTS: 'torrent_blocker.*',
+    CATCH_ALL_BLACKLIST_EVENTS: 'blacklist.*',
 } as const;
 
 export type TNodeEvents = (typeof EVENTS.NODE)[keyof typeof EVENTS.NODE];
@@ -89,6 +93,8 @@ export type TUserHwidDevicesEvents =
 export type TTorrentBlockerEvents =
     (typeof EVENTS.TORRENT_BLOCKER)[keyof typeof EVENTS.TORRENT_BLOCKER];
 
+export type TBlacklistEvents = (typeof EVENTS.BLACKLIST)[keyof typeof EVENTS.BLACKLIST];
+
 export type TAllEvents =
     | TUserEvents
     | TNodeEvents
@@ -96,7 +102,8 @@ export type TAllEvents =
     | TErrorsEvents
     | TCRMEvents
     | TUserHwidDevicesEvents
-    | TTorrentBlockerEvents;
+    | TTorrentBlockerEvents
+    | TBlacklistEvents;
 export type TAllEventChannels = 'telegram' | 'webhook';
 
 export const EVENTS_SCOPES = {
@@ -107,6 +114,7 @@ export const EVENTS_SCOPES = {
     ERRORS: 'errors',
     CRM: 'crm',
     TORRENT_BLOCKER: 'torrent_blocker',
+    BLACKLIST: 'blacklist',
 } as const;
 
 export type TEventsScope = (typeof EVENTS_SCOPES)[keyof typeof EVENTS_SCOPES];

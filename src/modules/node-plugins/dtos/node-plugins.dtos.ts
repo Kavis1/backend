@@ -15,6 +15,11 @@ import {
     TruncateTorrentBlockerReportsCommand,
 } from '@libs/contracts/commands/node-plugins/torrent-blocker';
 import { GetTorrentBlockerReportsStatsCommand } from '@libs/contracts/commands/node-plugins/torrent-blocker/get-torrent-blocker-reports-stats.command';
+import {
+    GetBlacklistReportsCommand,
+    TruncateBlacklistReportsCommand,
+} from '@libs/contracts/commands/node-plugins/blacklist';
+import { GetBlacklistReportsStatsCommand } from '@libs/contracts/commands/node-plugins/blacklist/get-blacklist-reports-stats.command';
 
 export class GetNodePluginsResponseDto extends createZodDto(GetNodePluginsCommand.ResponseSchema) {} // GET_ALL
 
@@ -75,3 +80,18 @@ export class TruncateTorrentBlockerReportsResponseDto extends createZodDto(
 export class GetTorrentBlockerReportsStatsResponseDto extends createZodDto(
     GetTorrentBlockerReportsStatsCommand.ResponseSchema,
 ) {} // TORRENT_BLOCKER_REPORT_STATS
+
+export class GetBlacklistReportsRequestDto extends createZodDto(
+    GetBlacklistReportsCommand.RequestQuerySchema,
+) {} // BLACKLIST_REPORT
+export class GetBlacklistReportsResponseDto extends createZodDto(
+    GetBlacklistReportsCommand.ResponseSchema,
+) {} // BLACKLIST_REPORT
+
+export class TruncateBlacklistReportsResponseDto extends createZodDto(
+    TruncateBlacklistReportsCommand.ResponseSchema,
+) {} // BLACKLIST_REPORT
+
+export class GetBlacklistReportsStatsResponseDto extends createZodDto(
+    GetBlacklistReportsStatsCommand.ResponseSchema,
+) {} // BLACKLIST_REPORT_STATS

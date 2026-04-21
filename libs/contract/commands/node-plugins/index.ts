@@ -5,4 +5,5 @@ export * from './executor.command';
 export * from './get-node-plugin.command';
 export * from './get-node-plugins.command';
 export * from './torrent-blocker';
+export * from './blacklist';
 export * from './update-node-plugin.command';

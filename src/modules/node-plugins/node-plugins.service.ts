@@ -25,8 +25,10 @@ import {
 } from './models';
 import { TorrentBlockerReportsRepository } from './repositories/torrent-blocker-report.repository';
 import { NodePluginRepository } from './repositories/node-plugins.repository';
+import { BlacklistReportsRepository } from './repositories/blacklist-report.repository';
 import { NodePluginEntity } from './entities/node-plugin.entity';
 import { ExtendedTorrentBlockerReportEntity } from './entities';
+import { ExtendedBlacklistReportEntity } from './entities';
 import {} from './models/base-node-plugin.response.model';
 import { EXAMPLE_NODE_PLUGIN_CONFIG } from './constants';
 import { PluginExecutorRequestDto } from './dtos';
@@ -39,6 +41,7 @@ export class NodePluginService {
         private readonly nodePluginRepository: NodePluginRepository,
         private readonly nodeQueuesService: NodesQueuesService,
         private readonly torrentBlockerReportsRepository: TorrentBlockerReportsRepository,
+        private readonly blacklistReportsRepository: BlacklistReportsRepository,
         private readonly queryBus: QueryBus,
     ) {}
 
@@ -358,6 +361,59 @@ export class NodePluginService {
             const stats = await this.torrentBlockerReportsRepository.getStats();
             const topUsers = await this.torrentBlockerReportsRepository.getTopTorrentBlockerUsers();
             const topNodes = await this.torrentBlockerReportsRepository.getTopTorrentBlockerNodes();
+            return ok(new TorrentBlockerReportsStatsResponseModel({ stats, topUsers, topNodes }));
+        } catch (error) {
+            this.logger.error(error);
+            return fail(ERRORS.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public async getBlacklistReports(
+        dto: GetTorrentBlockerReportsCommand.RequestQuery,
+    ): Promise<
+        TResult<{
+            total: number;
+            records: ExtendedBlacklistReportEntity[];
+        }>
+    > {
+        try {
+            const [records, total] = await this.blacklistReportsRepository.getAllReports(dto);
+
+            return ok({
+                records,
+                total,
+            });
+        } catch (error) {
+            this.logger.error(error);
+            return fail(ERRORS.GET_TORRENT_BLOCKER_REPORTS_ERROR);
+        }
+    }
+
+    public async truncateBlacklistReports(): Promise<
+        TResult<{
+            total: number;
+            records: ExtendedBlacklistReportEntity[];
+        }>
+    > {
+        try {
+            await this.blacklistReportsRepository.truncateReports();
+            return ok({
+                total: 0,
+                records: [],
+            });
+        } catch (error) {
+            this.logger.error(error);
+            return fail(ERRORS.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public async getBlacklistReportsStats(): Promise<
+        TResult<TorrentBlockerReportsStatsResponseModel>
+    > {
+        try {
+            const stats = await this.blacklistReportsRepository.getStats();
+            const topUsers = await this.blacklistReportsRepository.getTopBlacklistUsers();
+            const topNodes = await this.blacklistReportsRepository.getTopBlacklistNodes();
             return ok(new TorrentBlockerReportsStatsResponseModel({ stats, topUsers, topNodes }));
         } catch (error) {
             this.logger.error(error);

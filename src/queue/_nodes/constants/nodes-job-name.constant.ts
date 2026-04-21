@@ -16,6 +16,7 @@ export const NODES_JOB_NAMES = {
     DROP_IPS_CONNECTIONS: 'dropIpsConnections',
     SYNC_NODE_PLUGINS: 'syncNodePlugins',
     COLLECT_REPORTS: 'collectReports',
+    COLLECT_BLACKLIST_REPORTS: 'collectBlacklistReports',
 
     BLOCK_IPS: 'blockIps',
     UNBLOCK_IPS: 'unblockIps',

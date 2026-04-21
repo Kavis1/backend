@@ -5,3 +5,5 @@ export * from './get-node-plugins.response.model';
 export * from './get-torrent-blocker-reports.response.model';
 export * from './torrent-blocker-report.response.model';
 export * from './torrent-blocker-reports-stats.response.model';
+export * from './get-blacklist-reports.response.model';
+export * from './blacklist-report.response.model';

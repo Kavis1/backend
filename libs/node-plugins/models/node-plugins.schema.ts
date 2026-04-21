@@ -2,16 +2,26 @@ import { z } from 'zod';
 
 const DOCS_LINK = `\n\n[📖 Documentation](https://docs.rw/docs/learn/node-plugins)`;
 
-const IpCidrOrExtSchema = z
+const IpCidrOrRangeOrExtSchema = z
     .union([
         z.string().cidr({ version: 'v4' }),
         z.string().cidr({ version: 'v6' }),
         z.string().ip(),
+        z.string().regex(/^\d+\.\d+\.\d+\.\d+-\d+\.\d+\.\d+\.\d+$/), // IPv4 range
         z.string().startsWith('ext:'),
     ])
     .describe(
         JSON.stringify({
-            markdownDescription: `IP address or CIDR range. \n\n You can use lists from **sharedLists** in the format: **ext:list_name**.${DOCS_LINK}`,
+            markdownDescription: `IP address, CIDR range, or IP range (e.g., 192.168.1.1-192.168.1.10). \n\n You can use lists from **sharedLists** in the format: **ext:list_name**.${DOCS_LINK}`,
+        }),
+    );
+
+const UrlWithWildcardSchema = z
+    .string()
+    .regex(/^(\*\.)?([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+\.[a-zA-Z]{2,}$/)
+    .describe(
+        JSON.stringify({
+            markdownDescription: `URL with optional wildcard (e.g., example.com, *.example.com).${DOCS_LINK}`,
         }),
     );
 
@@ -98,26 +108,63 @@ export const IngressFilterPluginSchema = z.object({
     ),
 });
 
-export const EgressFilterPluginSchema = z.object({
+export const BlacklistPluginSchema = z.object({
     enabled: z.boolean().describe(
         JSON.stringify({
-            markdownDescription: `If this plugin is enabled, outbound connections to specified IP addresses and ports will be blocked. **Use with caution.**${DOCS_LINK}`,
+            markdownDescription: `Enable the blacklist plugin to block access to specified URLs and IPs.${DOCS_LINK}`,
         }),
     ),
-    blockedIps: z
-        .array(IpCidrOrExtSchema)
-        .optional()
+    action: z.enum(['disable', 'temporary']).describe(
+        JSON.stringify({
+            markdownDescription: `Action to take when a blocked site is accessed: 'disable' to set user to Disabled status until manual admin action, 'temporary' to block for a specified duration.${DOCS_LINK}`,
+        }),
+    ),
+    blockDuration: z
+        .number()
+        .int()
+        .min(0)
         .describe(
             JSON.stringify({
-                markdownDescription: `List of destination IP addresses and CIDR ranges to block. \n\n You can use lists from **sharedLists** in the format: **ext:list_name**. \n\n Example: \`["10.0.0.1", "ext:blocked_destinations"]\`${DOCS_LINK}`,
+                markdownDescription: `Duration of the block in seconds when action is 'temporary'. Ignored if action is 'disable'.${DOCS_LINK}`,
             }),
         ),
-    blockedPorts: z
-        .array(z.number().int().min(1).max(65535))
+    blockedUrls: z
+        .array(UrlWithWildcardSchema)
+        .describe(
+            JSON.stringify({
+                markdownDescription: `List of blocked URLs. Supports wildcards (e.g., *.example.com for all subdomains).${DOCS_LINK}`,
+            }),
+        ),
+    blockedIps: z
+        .array(IpCidrOrRangeOrExtSchema)
+        .describe(
+            JSON.stringify({
+                markdownDescription: `List of blocked IP addresses, CIDR ranges, or IP ranges.${DOCS_LINK}`,
+            }),
+        ),
+    ignoreLists: z
+        .object({
+            ip: z
+                .array(z.union([z.string().ip(), z.string().startsWith('ext:')]))
+                .optional()
+                .describe(
+                    JSON.stringify({
+                        markdownDescription: `List of IP addresses to ignore from the block.${DOCS_LINK}`,
+                    }),
+                ),
+            userId: z
+                .array(z.number().int())
+                .optional()
+                .describe(
+                    JSON.stringify({
+                        markdownDescription: `List of user IDs to ignore from the block.${DOCS_LINK}`,
+                    }),
+                ),
+        })
         .optional()
         .describe(
             JSON.stringify({
-                markdownDescription: `List of destination ports to block. \n\n Example: \`[25, 465, 587]\` to block SMTP traffic.${DOCS_LINK}`,
+                markdownDescription: `Lists to ignore from blocking.${DOCS_LINK}`,
             }),
         ),
 });
@@ -135,6 +182,11 @@ export const NodePluginSchema = z.object({
     torrentBlocker: TorrentBlockerPluginSchema.optional().describe(
         JSON.stringify({
             markdownDescription: `Torrent Blocker Plugin configuration. Optional.${DOCS_LINK}`,
+        }),
+    ),
+    blacklist: BlacklistPluginSchema.optional().describe(
+        JSON.stringify({
+            markdownDescription: `Blacklist Plugin configuration. Optional.${DOCS_LINK}`,
         }),
     ),
     ingressFilter: IngressFilterPluginSchema.optional().describe(

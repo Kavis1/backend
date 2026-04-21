@@ -15,6 +15,7 @@ import {
     IAddUserSubscriptionRequestHistoryPayload,
     ICheckAndUpsertHwidDevicePayload,
     IFireTorrentBlockerEventJobData,
+    IFireBlacklistEventJobData,
     IFireUserEventJobData,
     IFireUserEventPayload,
 } from './interfaces';
@@ -264,6 +265,10 @@ export class UsersQueuesService implements OnApplicationBootstrap {
 
     public async fireTorrentBlockerEvent(payload: IFireTorrentBlockerEventJobData) {
         return this.userEventsQueue.add(USERS_JOB_NAMES.FIRE_TORRENT_BLOCKER_EVENT, payload);
+    }
+
+    public async fireBlacklistEvent(payload: IFireBlacklistEventJobData) {
+        return this.userEventsQueue.add(USERS_JOB_NAMES.FIRE_BLACKLIST_EVENT, payload);
     }
 
     public async bulkUpdateAllUsers(payload: BulkAllUpdateUsersRequestDto) {

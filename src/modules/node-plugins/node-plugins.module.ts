@@ -4,6 +4,9 @@ import { Module } from '@nestjs/common';
 import { TorrentBlockerReportsRepository } from './repositories/torrent-blocker-report.repository';
 import { TorrentBlockerReportsController } from './torrent-blocker-reports.controller';
 import { TorrentBlockerReportConverter } from './torrent-blocker-report.converter';
+import { BlacklistReportsRepository } from './repositories/blacklist-report.repository';
+import { BlacklistReportConverter } from './blacklist-report.converter';
+import { BlacklistReportsController } from './blacklist-reports.controller';
 import { NodePluginRepository } from './repositories/node-plugins.repository';
 import { NodePluginController } from './node-plugins.controller';
 import { NodePluginConverter } from './node-plugins.converter';
@@ -13,13 +16,15 @@ import { QUERIES } from './queries';
 
 @Module({
     imports: [CqrsModule],
-    controllers: [TorrentBlockerReportsController, NodePluginController],
+    controllers: [TorrentBlockerReportsController, BlacklistReportsController, NodePluginController],
     providers: [
         NodePluginService,
         NodePluginRepository,
         NodePluginConverter,
         TorrentBlockerReportsRepository,
         TorrentBlockerReportConverter,
+        BlacklistReportsRepository,
+        BlacklistReportConverter,
         ...QUERIES,
         ...COMMANDS,
     ],

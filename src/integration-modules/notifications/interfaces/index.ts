@@ -1,3 +1,4 @@
+export * from './blacklist.event.interface';
 export * from './crm.event.interface';
 export * from './error.event.interface';
 export * from './node.event.interface';

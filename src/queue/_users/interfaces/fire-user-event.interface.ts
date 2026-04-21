@@ -1,8 +1,9 @@
-import { TTorrentBlockerEvents, TUserEvents } from '@libs/contracts/constants';
+import { TTorrentBlockerEvents, TUserEvents, TBlacklistEvents } from '@libs/contracts/constants';
 
 import { IMetaInfo } from '@integration-modules/notifications/interfaces/meta-info.interface';
 
 import { ITorrentBlockerReport } from '@modules/node-plugins/interfaces';
+import { IBlacklistReport } from '@modules/node-plugins/interfaces';
 
 export interface IFireUserEventPayload {
     users: { tId: bigint }[];
@@ -23,5 +24,13 @@ export interface IFireTorrentBlockerEventJobData {
     tId: string;
     nodeUuid: string;
     report: ITorrentBlockerReport;
+    skipTelegramNotification?: boolean;
+}
+
+export interface IFireBlacklistEventJobData {
+    event: TBlacklistEvents;
+    tId: string;
+    nodeUuid: string;
+    report: IBlacklistReport;
     skipTelegramNotification?: boolean;
 }
